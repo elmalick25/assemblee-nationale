@@ -1,0 +1,234 @@
+<!DOCTYPE HTML>
+<html lang="fr" xmlns:xlink="http://www.w3.org/1999/xlink">
+<head>
+    <meta charset="UTF-8">
+    <title>Les Commissions - Assemblée Nationale</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Style institutionnel */
+        body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f2f4f7; }
+        header { background: linear-gradient(135deg, #00853f, #fcd116, #ce1126); color: white; padding: 15px 0; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        .container { max-width: 1100px; margin: 30px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+        
+        .section-header { border-left: 5px solid #fcd116; padding-left: 15px; margin: 35px 0 20px; }
+        .section-header h2 { margin: 0; text-transform: uppercase; font-size: 1.4em; color: #333; }
+
+        .back-link { 
+            display: inline-block; margin-bottom: 25px; color: #00853f; text-decoration: none; 
+            font-weight: bold; border: 2px solid #fcd116; padding: 10px 20px; border-radius: 50px; transition: 0.3s; 
+        }
+        .back-link:hover { background: #fcd116; color: #333; }
+
+        /* --- CARTES KPI --- */
+        .kpi-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .kpi-card { padding: 20px; border-radius: 12px; text-align: center; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .kpi-card span { display: block; font-size: 0.85em; opacity: 0.9; text-transform: uppercase; margin-bottom: 5px; }
+        .kpi-card strong { font-size: 2em; }
+
+        /* --- CONSOLE XQUERY --- */
+        .lab-console { background: #1e1e1e; color: #d4d4d4; padding: 25px; border-radius: 10px; font-family: 'Courier New', monospace; border: 2px solid #00853f; margin-bottom: 30px; }
+        .lab-console p { color: #6a9955; margin-top: 0; font-size: 0.9em; }
+        
+        textarea { 
+            width: 100%; height: 120px; background: #2d2d2d; color: #9cdcfe; border: 1px solid #444; 
+            padding: 15px; border-radius: 8px; font-family: inherit; font-size: 15px; resize: none; 
+            margin-bottom: 15px; outline: none; box-sizing: border-box;
+        }
+
+        .btn-run { background: #00853f; color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-run:hover { background: #fcd116; color: #333; }
+
+        .results-box { background: #fff; border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-top: 20px; min-height: 60px; color: #333; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+        .node-tag { color: #c586c0; font-weight: bold; }
+
+        /* --- STYLE RDF DESIGN --- */
+        .rdf-container { background: #f9fafb; border: 1px solid #e5e7eb; padding: 25px; border-radius: 12px; margin-bottom: 30px; }
+        .rdf-triple { display: flex; gap: 15px; padding: 12px; background: white; margin-bottom: 8px; border-radius: 8px; border-left: 4px solid #ce1126; font-family: 'Courier New', monospace; font-size: 0.95em; transition: 0.3s; }
+        .rdf-triple:hover { transform: translateX(5px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .subject { color: #ce1126; font-weight: bold; }
+        .predicate { color: #00853f; }
+        .object { color: #333; font-style: italic; }
+
+        /* --- ZONE GRAPHIQUE UNIQUE --- */
+        .chart-full { width: 100%; background: #f9fafb; padding: 30px; border-radius: 12px; border: 1px solid #eee; text-align: center; box-sizing: border-box; }
+
+        footer { background: linear-gradient(135deg, #00853f, #fcd116, #ce1126); color: white; padding: 15px 0; text-align: center; margin-top: 50px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Les Commissions</h1>
+    <p>Informations concernant les commissions</p>
+</header>
+
+<div class="container">
+    <a href="index.html" xlink:type="simple" xlink:href="index.html" xlink:show="replace" class="back-link">
+        ← Retour au Portail
+    </a>
+
+    <div class="kpi-container">
+        <div class="kpi-card" style="background: #00853f;">
+            <span>Total Commissions</span>
+            <strong id="kpiTotal">-</strong>
+        </div>
+        <div class="kpi-card" style="background: #fcd116; color: #333;">
+            <span>Députés en Commission</span>
+            <strong id="kpiDeputes">-</strong>
+        </div>
+        <div class="kpi-card" style="background: #ce1126;">
+            <span>Moyenne par Unité</span>
+            <strong id="kpiMoyenne">-</strong>
+        </div>
+    </div>
+
+    <div class="section-header"><h2>Console XQuery Interactive</h2></div>
+    <div class="lab-console">
+        <p>// Saisissez votre requête FLWOR (For, Let, Where, Order, Return)</p>
+        <textarea id="xqueryInput">for $c in //commission
+where $c/nb_membres > 20
+order by $c/nom
+return $c/president</textarea>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button class="btn-run" onclick="interpreterXQuery()">Exécuter la requête</button>
+            <span style="font-size: 0.8em; color: #888;">Interprétation basée sur commissions.xml</span>
+        </div>
+        
+        <div id="xqueryOutput" class="results-box">Les résultats de l'interrogation apparaîtront ici...</div>
+    </div>
+
+    <div class="section-header"><h2>Graphe de Connaissances (RDF)</h2></div>
+    <div class="rdf-container">
+        <p style="margin-top: 0; color: #666;">Extraction des relations sémantiques sous forme de triplets (Format Turtle).</p>
+        <button class="btn-run" style="background: #333;" onclick="genererRDF()">Générer les Triplets RDF</button>
+        <div id="rdfOutput" style="margin-top: 20px;">
+            </div>
+    </div>
+
+    <div class="section-header"><h2>Analyse Statistique par Effectif</h2></div>
+    <div class="chart-full">
+        <h4 style="color:#00853f; margin-bottom: 25px;">Classement des commissions par nombre de députés</h4>
+        <canvas id="barChart" style="max-height: 400px;"></canvas>
+    </div>
+</div>
+
+<footer><p>© 2026 - République du Sénégal | Projet Galaxie XML</p></footer>
+
+<script>
+    let xmlDoc;
+
+    async function initialiser() {
+        try {
+            const response = await fetch('commissions.xml');
+            const text = await response.text();
+            xmlDoc = new DOMParser().parseFromString(text, "text/xml");
+            
+            const nodes = Array.from(xmlDoc.getElementsByTagName("commission"));
+            let totalMembres = 0;
+            let labels = [], counts = [];
+
+            nodes.forEach(c => {
+                const nom = c.getElementsByTagName("nom")[0]?.textContent || "Commission";
+                const nb = parseInt(c.getElementsByTagName("nb_membres")[0]?.textContent || "0");
+                totalMembres += nb;
+                labels.push(nom.length > 30 ? nom.substring(0,30)+"..." : nom);
+                counts.push(nb);
+            });
+
+            document.getElementById('kpiTotal').innerText = nodes.length;
+            document.getElementById('kpiDeputes').innerText = totalMembres;
+            document.getElementById('kpiMoyenne').innerText = Math.round(totalMembres / nodes.length);
+
+            preparerGraphiqueBarre(labels, counts);
+        } catch (e) { console.error("Erreur de chargement XML"); }
+    }
+
+    // Fonction RDF
+    function genererRDF() {
+        const output = document.getElementById('rdfOutput');
+        output.innerHTML = "";
+        const comms = xmlDoc.getElementsByTagName("commission");
+        
+        for (let i = 0; i < comms.length; i++) {
+            const id = comms[i].getAttribute("id");
+            const nom = comms[i].getElementsByTagName("nom")[0].textContent;
+            const pres = comms[i].getElementsByTagName("president")[0].textContent;
+            
+            output.innerHTML += `
+                <div class="rdf-triple">
+                    <span class="subject">#${id}</span> <span class="predicate">rdf:type</span> <span class="object">parlement:Commission</span>
+                </div>
+                <div class="rdf-triple">
+                    <span class="subject">#${id}</span> <span class="predicate">dc:title</span> <span class="object">"${nom}"</span>
+                </div>
+                <div class="rdf-triple" style="margin-bottom: 25px;">
+                    <span class="subject">#${id}</span> <span class="predicate">parlement:hasPresident</span> <span class="object">"${pres}"</span>
+                </div>`;
+        }
+    }
+
+    function interpreterXQuery() {
+        const input = document.getElementById('xqueryInput').value;
+        const output = document.getElementById('xqueryOutput');
+        output.innerHTML = "";
+
+        try {
+            const matchWhere = input.match(/where\s+\$c\/nb_membres\s*([><=]+)\s*(\d+)/i);
+            const operateur = matchWhere ? matchWhere[1] : ">";
+            const valeur = matchWhere ? matchWhere[2] : "0";
+
+            const query = `//commission[nb_membres ${operateur} ${valeur}]`;
+            const results = xmlDoc.evaluate(query, xmlDoc, null, XPathResult.ANY_TYPE, null);
+            
+            let node = results.iterateNext();
+            let count = 0;
+            while (node) {
+                count++;
+                const nom = node.getElementsByTagName("nom")[0].textContent;
+                const pres = node.getElementsByTagName("president")[0].textContent;
+                output.innerHTML += `<div style="margin-bottom:8px;"><span class="node-tag">Result ${count}:</span> <strong>${nom}</strong> (Président: ${pres})</div>`;
+                node = results.iterateNext();
+            }
+            if(count === 0) output.innerHTML = "Aucun résultat trouvé.";
+        } catch (e) { output.innerHTML = "<span style='color:red;'>Erreur de syntaxe XQuery.</span>"; }
+    }
+
+    function preparerGraphiqueBarre(labels, data) {
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{ 
+                    label: 'Nombre de Députés', 
+                    data: data, 
+                    backgroundColor: '#00853f', 
+                    borderRadius: 5,
+                    barThickness: 35
+                }]
+            },
+            options: { 
+                indexAxis: 'y', 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false } 
+                }, 
+                scales: { 
+                    x: { 
+                        beginAtZero: true,
+                        grid: { display: false }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                } 
+            }
+        });
+    }
+
+    window.onload = initialiser;
+</script>
+</body>
+</html>

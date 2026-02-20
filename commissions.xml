@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<commissions_assemblee>
+    <commission id="C1">
+        <nom>Commission des Finances et du Contrôle Budgétaire</nom>
+        <nb_membres>30</nb_membres>
+        <president>Mame Oumar Ndoye</president>
+        <description>Examen des budgets et des lois de finances.</description>
+    </commission>
+    <commission id="C2">
+        <nom>Commission de la Santé, du Travail et des Affaires Sociales</nom>
+        <nb_membres>22</nb_membres>
+        <president>Fatou Diagne</president>
+        <description>Travaux sur la santé publique et les lois sociales.</description>
+    </commission>
+    <commission id="C3">
+        <nom>Commission de l'Éducation, de la Jeunesse et de la Culture</nom>
+        <nb_membres>25</nb_membres>
+        <president>Abdoulaye Sylla </president>
+        <description>Orientations scolaires et politiques culturelles.</description>
+    </commission>
+    <commission id="C4">
+        <nom>Commission de la Défense et de la Sécurité</nom>
+        <nb_membres>18</nb_membres>
+        <president>Cheikh Oumar Anne </president>
+        <description>Questions de sécurité nationale et souveraineté.</description>
+    </commission>
+</commissions_assemblee>

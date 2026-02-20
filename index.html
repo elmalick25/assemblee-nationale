@@ -1,0 +1,220 @@
+<!DOCTYPE HTML>
+<html lang="fr">
+   <head>
+      <meta charset="UTF-8">
+      <title>Portail Officiel - Assemblée Nationale du Sénégal</title>
+      <style>
+            /* Style global */
+            body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f2f4f7; }
+            header { background: linear-gradient(135deg, #00853f, #fcd116, #ce1126); color: white; padding: 15px 0; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+            
+            .container { max-width: 1100px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+
+            .infos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+            .box { background: #f9fafb; padding: 12px; border-left: 5px solid #fcd116; border-radius: 6px; }
+            .box h3 { margin: 0 0 4px; color: #333; font-size: 1em; }
+            .box p { margin: 0; font-size: 0.9em; font-weight: bold; }
+
+            .section-header { border-left: 5px solid #fcd116; padding-left: 15px; margin: 40px 0 20px; }
+            .section-header h2 { margin: 0; font-size: 1.4em; text-transform: uppercase; letter-spacing: 1px; color: #333; }
+
+            /* Simulateur de Majorité */
+            .majority-gauge { background: #eee; border-radius: 50px; height: 30px; margin: 20px 0; position: relative; overflow: hidden; border: 1px solid #ddd; }
+            #progress-bar { height: 100%; background: #00853f; width: 0%; transition: width 1s ease-in-out; }
+            .threshold { position: absolute; left: 50.3%; top: 0; width: 4px; height: 100%; background: #fcd116; z-index: 5; }
+
+            /* Hémicycle en SVG */
+            #hemicycle-container { 
+                background: #fff; 
+                padding: 20px; 
+                border-radius: 12px; 
+                border: 1px solid #eee; 
+                margin-bottom: 40px;
+                display: flex;
+                justify-content: center;
+            }
+
+            svg { width: 100%; height: auto; max-width: 900px; } /* Augmenté pour profiter du nouvel espace */
+
+            .siege-svg { cursor: pointer; transition: 0.2s; stroke: rgba(0,0,0,0.1); stroke-width: 1; }
+            .siege-svg:hover { r: 12; stroke: #333; stroke-width: 2; }
+
+            .president-svg { cursor: pointer; stroke: #fcd116; stroke-width: 4; rx: 5; ry: 5; }
+
+            /* Modale de Profil */
+            #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; z-index: 999; backdrop-filter: blur(3px); }
+            #profil-card { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 450px; background: white; padding: 35px; border-radius: 20px; border: 2px solid #00853f; display: none; z-index: 1000; box-shadow: 0 25px 60px rgba(0,0,0,0.4); text-align: center; }
+            .profil-president { border: 5px solid #fcd116 !important; background: linear-gradient(to bottom, #ffffff, #fffef2) !important; }
+            .badge-president { background: #ce1126; color: white; padding: 6px 20px; border-radius: 50px; font-size: 0.85em; font-weight: bold; text-transform: uppercase; display: inline-block; margin-bottom: 15px; }
+            .btn-close { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+            #p-link { background: #fcd116; color: #333; text-decoration: none; padding: 14px; border-radius: 10px; display: block; text-align: center; font-weight: bold; margin-top: 25px; transition: 0.3s; }
+
+            .documents-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+            .doc-card { background: #fff; border: 1px solid #eee; padding: 20px; border-radius: 10px; text-decoration: none; color: #333; transition: 0.3s; }
+            .doc-card:hover { border-color: #fcd116; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+            footer { background: linear-gradient(135deg, #00853f, #fcd116, #ce1126); color: white; padding: 15px 0; text-align: center; margin-top: 50px; }
+      </style>
+   </head>
+   <body>
+      <div id="overlay" onclick="fermerProfil()"></div>
+
+      <header>
+         <h1>Assemblée Nationale du Sénégal</h1>
+         <p>Tableau de Bord de la 15ème Législature (2024-2029)</p>
+      </header>
+
+      <div class="container">
+         <div class="infos">
+            <div class="box"><h3>Pays</h3><p>Sénégal</p></div>
+            <div class="box"><h3>Législature</h3><p>15ème</p></div>
+            <div class="box"><h3>Siège</h3><p>Dakar</p></div>
+            <div class="box"><h3>Effectif</h3><p>165 Députés</p></div>
+         </div>
+
+         <div class="section-header"><h2>Simulateur de Majorité Absolue</h2></div>
+         <div class="majority-gauge"><div id="progress-bar"></div><div class="threshold"></div></div>
+         <div class="label-maj" style="display: flex; justify-content: space-between; font-weight: bold; font-size: 0.9em; margin-top: 5px;">
+            <span id="label-count">Initialisation...</span>
+            <span style="color:#ce1126;">Seuil : 83</span>
+         </div>
+
+         <div class="section-header"><h2>Hémicycle Virtuel Interactif (Moteur SVG)</h2></div>
+         <div id="hemicycle-container"></div>
+         
+         <div id="profil-card">
+            <button class="btn-close" onclick="fermerProfil()">&times;</button>
+            <div id="p-badge"></div>
+            <h3 id="p-nom" style="margin:0; color:#00853f; font-size: 1.8em;">-</h3>
+            <p id="p-parti" style="font-weight:bold; color:#666; margin: 12px 0; font-size: 1.1em;">-</p>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+            <p id="p-id" style="font-size: 0.95em; color: #777;">ID : -</p>
+            <p id="p-email" style="font-size: 0.95em; margin-bottom: 5px;">Email : -</p>
+            <a id="p-link" href="#">📩 Contacter ce membre</a>
+         </div>
+
+         <div class="section-header"><h2>Ressources et Accès</h2></div>
+         <div class="documents-grid">
+            <a href="annuaire.html" class="doc-card">
+                <h4 style="color:#00853f; margin-top:0;">Annuaire des Députés</h4>
+                <p style="font-size:0.85em; color:#666;">Base de données complète extraite via XPath.</p>
+            </a>
+            <a href="commissions.html" class="doc-card">
+                <h4 style="color:#00853f; margin-top:0;">Commissions</h4>
+                <p style="font-size:0.85em; color:#666;">Analyse graphique et travaux des commissions parlementaires.</p>
+            </a>
+         </div>
+      </div>
+
+      <footer><p>© 2026 - Projet Galaxie XML | République du Sénégal</p></footer>
+
+      <script>
+        let xmlDoc;
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        async function initDashboard() {
+            try {
+                const response = await fetch('assemblee_nationel.xml');
+                const text = await response.text();
+                xmlDoc = new DOMParser().parseFromString(text, "text/xml");
+
+                const countPastef = xmlDoc.evaluate("count(//depute[parti='Pastef'])", xmlDoc, null, XPathResult.NUMBER_TYPE, null).numberValue;
+                document.getElementById('progress-bar').style.width = (countPastef/165)*100 + "%";
+                document.getElementById('label-count').textContent = countPastef + " sièges pour Pastef";
+
+                const container = document.getElementById('hemicycle-container');
+                container.innerHTML = "";
+                
+                // ÉLARGISSEMENT DU VIEWBOX
+                const svg = document.createElementNS(svgNS, "svg");
+                svg.setAttribute("viewBox", "0 0 1000 500");
+                container.appendChild(svg);
+
+                // RECENTRAGE DU PRÉSIDENT SUR 500 (1000/2)
+                const presSeat = document.createElementNS(svgNS, "rect");
+                presSeat.setAttribute("x", "480"); 
+                presSeat.setAttribute("y", "430"); 
+                presSeat.setAttribute("width", "40");
+                presSeat.setAttribute("height", "40");
+                presSeat.setAttribute("fill", "#00853f");
+                presSeat.setAttribute("class", "president-svg");
+                presSeat.onclick = () => afficherProfil("DPT1851", true); 
+                svg.appendChild(presSeat);
+
+                const nodes = xmlDoc.evaluate("//depute", xmlDoc, null, XPathResult.ANY_TYPE, null);
+                const seatsPerRow = [18, 22, 26, 30, 34, 35]; 
+                let currentRow = 0, seatInRow = 0;
+
+                let n = nodes.iterateNext();
+                while (n) {
+                    const currentId = n.getAttribute("id");
+                    if (currentId !== "DPT1851") {
+                        if (seatInRow >= seatsPerRow[currentRow]) { currentRow++; seatInRow = 0; }
+                        
+                        const angle = Math.PI + (seatInRow * (Math.PI / (seatsPerRow[currentRow] - 1))); 
+                        const radius = 180 + (currentRow * 45);
+                        
+                        // CALCUL DES COORDONNÉES SUR LE NOUVEAU CENTRE X=500
+                        const cx = 500 + (radius * Math.cos(angle));
+                        const cy = 450 + (radius * Math.sin(angle));
+
+                        const dot = document.createElementNS(svgNS, "circle");
+                        dot.setAttribute("cx", cx);
+                        dot.setAttribute("cy", cy);
+                        dot.setAttribute("r", "8");
+                        dot.setAttribute("class", "siege-svg");
+
+                        const p = n.getElementsByTagName("parti")[0].textContent.toLowerCase();
+                        const color = p.includes("pastef") ? "#00853f" : (p.includes("takku") ? "#ce1126" : "#fcd116");
+                        dot.setAttribute("fill", color);
+
+                        dot.onclick = () => afficherProfil(currentId, false);
+                        
+                        const title = document.createElementNS(svgNS, "title");
+                        title.textContent = n.getElementsByTagName("nom_complet")[0].textContent;
+                        dot.appendChild(title);
+
+                        svg.appendChild(dot);
+                    }
+                    
+                    seatInRow++;
+                    n = nodes.iterateNext();
+                }
+            } catch (e) { console.error("Erreur", e); }
+        }
+
+        function afficherProfil(id, isPresident) {
+            const card = document.getElementById('profil-card');
+            const overlay = document.getElementById('overlay');
+            const d = xmlDoc.evaluate(`//depute[@id='${id}']`, xmlDoc, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+            
+            if (d) {
+                overlay.style.display = "block";
+                card.style.display = "block";
+                
+                if (isPresident) {
+                    card.classList.add('profil-president');
+                    document.getElementById('p-badge').innerHTML = '<span class="badge-president">LE PRÉSIDENT</span>';
+                } else {
+                    card.classList.remove('profil-president');
+                    document.getElementById('p-badge').innerHTML = '';
+                }
+
+                document.getElementById('p-nom').textContent = d.getElementsByTagName("nom_complet")[0].textContent;
+                document.getElementById('p-parti').textContent = d.getElementsByTagName("parti")[0].textContent;
+                document.getElementById('p-id').textContent = "Identifiant Officiel : " + id;
+                const email = d.getElementsByTagName("email")[0]?.textContent || "contact@assemblee.sn";
+                document.getElementById('p-email').textContent = "Email : " + email;
+                document.getElementById('p-link').href = "mailto:" + email;
+            }
+        }
+
+        function fermerProfil() {
+            document.getElementById('profil-card').style.display = "none";
+            document.getElementById('overlay').style.display = "none";
+        }
+
+        window.onload = initDashboard;
+      </script>
+   </body>
+</html>
